@@ -1,0 +1,81 @@
+<p-toast position="top-right"></p-toast>
+
+<app-confirm-modal
+  [(visible)]="showConfirmDelete"
+  title="Êtes-vous sûr ?"
+  [message]="confirmDeleteMessage"
+  acceptLabel="Oui, supprimer"
+  rejectLabel="Annuler"
+  (accepted)="onConfirmDelete()">
+</app-confirm-modal>
+
+<div class="section-toolbar">
+  <span class="section-count">{{ secteurs.length }} secteur(s)</span>
+  <button pButton label="+ Nouveau Secteur" class="p-button-success" (click)="openNew()"></button>
+</div>
+
+<p-table [value]="secteurs" [rowHover]="true" responsiveLayout="scroll" styleClass="p-datatable-striped">
+  <ng-template pTemplate="header">
+    <tr>
+      <th>NOM DU SECTEUR</th>
+      <th>DESCRIPTION</th>
+      <th>MONTANT (FCFA)</th>
+      <th class="text-center">STATUT</th>
+      <th class="text-center" style="width:80px">ACTIONS</th>
+    </tr>
+  </ng-template>
+  <ng-template pTemplate="body" let-s>
+    <tr>
+      <td><strong>{{ s.nom }}</strong></td>
+      <td>{{ s.description }}</td>
+      <td><strong>{{ s.montantPret | number:'1.0-0' }}</strong></td>
+      <td class="text-center">
+        <span [class]="s.actif ? 'badge-actif' : 'badge-inactif'">
+          {{ s.actif ? 'Actif' : 'Inactif' }}
+        </span>
+      </td>
+      <td class="text-center">
+        <button pButton icon="pi pi-ellipsis-v" class="p-button-text p-button-rounded p-button-secondary"
+          (click)="toggleMenu(menu_s, $event, s)">
+        </button>
+        <p-menu #menu_s [model]="menuItems" [popup]="true" appendTo="body"></p-menu>
+      </td>
+    </tr>
+  </ng-template>
+  <ng-template pTemplate="emptymessage">
+    <tr>
+      <td colspan="5" class="text-center p-4">Aucun secteur configuré.</td>
+    </tr>
+  </ng-template>
+</p-table>
+
+<!-- Dialog -->
+<p-dialog
+  [(visible)]="showDialog"
+  [header]="editMode ? 'Modifier le secteur' : 'Nouveau secteur d\'activité'"
+  [modal]="true"
+  [style]="{ width: '450px' }"
+  [draggable]="false">
+  <div class="dialog-form">
+    <div class="dialog-field">
+      <label>Nom du secteur *</label>
+      <input pInputText [(ngModel)]="currentSecteur.nom" placeholder="Ex: Pêche" class="w-full" />
+    </div>
+    <div class="dialog-field">
+      <label>Description</label>
+      <input pInputText [(ngModel)]="currentSecteur.description" placeholder="Description courte" class="w-full" />
+    </div>
+    <div class="dialog-field">
+      <label>Montant Alloué (FCFA) *</label>
+      <input type="number" pInputText [(ngModel)]="currentSecteur.montantPret" placeholder="Montant par défaut" class="w-full" />
+    </div>
+    <div class="dialog-field switch-row">
+      <label>Actif</label>
+      <p-inputSwitch [(ngModel)]="currentSecteur.actif"></p-inputSwitch>
+    </div>
+  </div>
+  <ng-template pTemplate="footer">
+    <button pButton label="Annuler" class="p-button-outlined" (click)="showDialog = false"></button>
+    <button pButton label="Enregistrer" class="p-button-success" (click)="save()"></button>
+  </ng-template>
+</p-dialog>

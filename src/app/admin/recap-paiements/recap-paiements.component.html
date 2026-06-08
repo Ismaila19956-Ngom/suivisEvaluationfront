@@ -1,0 +1,207 @@
+<!-- ── En-tête ────────────────────────────────────────────── -->
+<div class="page-header">
+  <div>
+    <h2 class="page-title">📊 Récap État de Paiement</h2>
+    <p class="breadcrumb-text">Suivi des remboursements par région et par trimestre</p>
+  </div>
+</div>
+
+<!-- ── Filtres ────────────────────────────────────────────── -->
+<div class="recap-filters">
+  <div class="recap-filter-item">
+    <label><i class="pi pi-map-marker"></i> Région / Département</label>
+    <p-dropdown
+      [options]="regionOptions"
+      [(ngModel)]="recapRegion"
+      optionLabel="label"
+      optionValue="value"
+      placeholder="Sélectionner une région"
+      appendTo="body"
+      styleClass="w-full">
+    </p-dropdown>
+  </div>
+
+  <div class="recap-filter-item">
+    <label><i class="pi pi-filter"></i> Type de Période</label>
+    <p-dropdown
+      [options]="typePeriodeOptions"
+      [(ngModel)]="typePeriode"
+      (onChange)="onTypePeriodeChange()"
+      optionLabel="label"
+      optionValue="value"
+      appendTo="body"
+      styleClass="w-full">
+    </p-dropdown>
+  </div>
+
+  <div class="recap-filter-item">
+    <label><i class="pi pi-calendar"></i> Période</label>
+    <p-dropdown
+      [options]="periodeOptions"
+      [(ngModel)]="recapPeriode"
+      optionLabel="label"
+      optionValue="value"
+      placeholder="Toutes les périodes"
+      appendTo="body"
+      styleClass="w-full">
+    </p-dropdown>
+  </div>
+
+  <div class="recap-filter-badge">
+    <i class="pi pi-users"></i>
+    <span><strong>{{ entrepreneursRecap.length }}</strong> entrepreneur(s) — <strong>{{ recapRegion }}</strong></span>
+    <span class="trim-label" *ngIf="recapPeriode">| {{ formatPeriode(recapPeriode) }}</span>
+  </div>
+</div>
+
+<!-- ── Mini KPIs ──────────────────────────────────────────── -->
+<div class="recap-kpis">
+  <div class="recap-kpi-card kpi-pret">
+    <div class="recap-kpi-icon"><i class="pi pi-credit-card"></i></div>
+    <div class="recap-kpi-body">
+      <span class="recap-kpi-label">Total Prêts</span>
+      <span class="recap-kpi-value">{{ recapTotalPret | number }} F</span>
+    </div>
+  </div>
+  <div class="recap-kpi-card kpi-verse">
+    <div class="recap-kpi-icon"><i class="pi pi-check-circle"></i></div>
+    <div class="recap-kpi-body">
+      <span class="recap-kpi-label">Versé {{ recapPeriode ? '(période)' : '(global)' }}</span>
+      <span class="recap-kpi-value">
+        {{ recapPeriode ? (recapTotalVerseTrimestre | number) : (recapTotalVerseGlobal | number) }} F
+      </span>
+    </div>
+  </div>
+  <div class="recap-kpi-card kpi-restant">
+    <div class="recap-kpi-icon"><i class="pi pi-clock"></i></div>
+    <div class="recap-kpi-body">
+      <span class="recap-kpi-label">Restant dû</span>
+      <span class="recap-kpi-value">{{ recapTotalRestant | number }} F</span>
+    </div>
+  </div>
+  <div class="recap-kpi-card kpi-soldes">
+    <div class="recap-kpi-icon"><i class="pi pi-check-square"></i></div>
+    <div class="recap-kpi-body">
+      <span class="recap-kpi-label">Soldés</span>
+      <span class="recap-kpi-value text-green">{{ recapNbSoldes }}</span>
+    </div>
+  </div>
+  <div class="recap-kpi-card kpi-retard">
+    <div class="recap-kpi-icon"><i class="pi pi-exclamation-triangle"></i></div>
+    <div class="recap-kpi-body">
+      <span class="recap-kpi-label">En retard</span>
+      <span class="recap-kpi-value text-danger">{{ recapNbRetard }}</span>
+    </div>
+  </div>
+  <div class="recap-kpi-card kpi-ajour">
+    <div class="recap-kpi-icon"><i class="pi pi-thumbs-up"></i></div>
+    <div class="recap-kpi-body">
+      <span class="recap-kpi-label">À jour</span>
+      <span class="recap-kpi-value text-blue">{{ recapNbAJour }}</span>
+    </div>
+  </div>
+</div>
+
+<!-- ── Tableau ────────────────────────────────────────────── -->
+<p-card class="recap-table-card">
+  <p-table
+    [value]="entrepreneursRecap"
+    [rowHover]="true"
+    [rows]="15"
+    [paginator]="true"
+    responsiveLayout="scroll"
+    styleClass="p-datatable-sm p-datatable-striped">
+
+    <ng-template pTemplate="header">
+      <tr>
+        <th style="width:50px">#</th>
+        <th>NOM & PRÉNOM</th>
+        <th>PROJET</th>
+        <th class="text-right">PRÊT (FCFA)</th>
+        <th class="text-right" *ngIf="recapPeriode">VERSÉ PÉRIODE (FCFA)</th>
+        <th class="text-right">TOTAL VERSÉ (FCFA)</th>
+        <th class="text-right">RESTANT (FCFA)</th>
+        <th class="text-center" style="width:80px">TAUX</th>
+        <th class="text-center" style="width:130px">STATUT</th>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="body" let-e let-i="rowIndex">
+      <tr>
+        <td>{{ i + 1 }}</td>
+        <td><strong>{{ e.prenom }} {{ e.nom }}</strong></td>
+        <td>{{ e.projet }}</td>
+        <td class="text-right">{{ e.montantPret | number }}</td>
+        <td class="text-right" *ngIf="recapPeriode">
+          <span [class]="e.verseTrimestre > 0 ? 'text-green font-bold' : 'text-muted'">
+            {{ e.verseTrimestre | number }}
+          </span>
+        </td>
+        <td class="text-right text-green font-bold">{{ e.totalVerseGlobal | number }}</td>
+        <td class="text-right text-orange font-bold">{{ e.restant | number }}</td>
+        <td class="text-center">
+          <span [class]="e.taux >= 100 ? 'pct-done' : e.taux >= 50 ? 'pct-mid' : 'pct-low'">
+            {{ e.taux }}%
+          </span>
+        </td>
+        <td class="text-center">
+          <p-tag [value]="e.statut" [severity]="e.statutSeverity"></p-tag>
+        </td>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="footer">
+      <tr class="recap-footer-row">
+        <td [attr.colspan]="recapPeriode ? 3 : 3"><strong>TOTAUX ({{ entrepreneursRecap.length }})</strong></td>
+        <td class="text-right"><strong>{{ recapTotalPret | number }}</strong></td>
+        <td class="text-right" *ngIf="recapPeriode">
+          <strong class="text-green">{{ recapTotalVerseTrimestre | number }}</strong>
+        </td>
+        <td class="text-right"><strong class="text-green">{{ recapTotalVerseGlobal | number }}</strong></td>
+        <td class="text-right"><strong class="text-orange">{{ recapTotalRestant | number }}</strong></td>
+        <td colspan="2"></td>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td [attr.colspan]="recapPeriode ? 9 : 8" class="empty-msg">
+          <i class="pi pi-info-circle"></i>
+          Aucun entrepreneur trouvé pour <strong>{{ recapRegion }}</strong>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</p-card>
+
+<!-- ── Fonds Reconstitué ─────────────────────────────────── -->
+<div class="fonds-reconstitue">
+  <div class="fonds-header">
+    <div class="fonds-icon"><i class="pi pi-chart-line"></i></div>
+    <div>
+      <h3>📈 Fonds Reconstitué</h3>
+      <p>Total des versements : Fatick + Foundiougne + Gossas + Bambey</p>
+    </div>
+  </div>
+
+  <div class="fonds-total">
+    <span class="fonds-total-label">Montant total reconstitué</span>
+    <span class="fonds-total-value">{{ fondsReconstitue | number }} FCFA</span>
+  </div>
+
+  <div class="fonds-detail">
+    <div class="fonds-dep" *ngFor="let d of fondsReconstitueDetail">
+      <span class="fonds-dep-name">
+        <i class="pi pi-map-marker"></i> {{ d.dep }}
+      </span>
+      <span class="fonds-dep-value" [class.text-muted]="d.total === 0">
+        {{ d.total | number }} FCFA
+      </span>
+      <div class="fonds-dep-bar">
+        <div class="fonds-dep-fill"
+          [style.width.%]="fondsReconstitue > 0 ? (d.total / fondsReconstitue * 100) : 0">
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

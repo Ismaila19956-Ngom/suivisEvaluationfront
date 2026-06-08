@@ -1,0 +1,158 @@
+<div class="pieej-portal">
+  <!-- Navbar -->
+  <header class="portal-header">
+    <div class="container header-container">
+      <div class="logo">
+        <span class="logo-icon">I</span>
+        <div class="logo-text">
+          <span class="logo-title">INITIATIVE</span>
+          <span class="logo-subtitle">FATICK <span class="sep">&bull;</span> DIOURBEL</span>
+        </div>
+      </div>
+      <nav class="desktop-nav">
+        <ul>
+          <li><a href="#accueil">Accueil</a></li>
+          <li><a href="#programme">Le Programme</a></li>
+          <li><a href="#etapes">Comment ça marche</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </nav>
+      <div class="header-actions">
+        <button class="btn-login" (click)="goToLogin()">
+          <i class="pi pi-user"></i> Espace Membre
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero-section" id="accueil">
+    <div class="container hero-container">
+      <div class="hero-content">
+        <span class="badge-pill">Financement & Accompagnement</span>
+        <h1 class="hero-title">
+          Développez votre entreprise avec la <span class="text-highlight">PIEEJ</span> Fatick-Diourbel
+        </h1>
+        <p class="hero-description">
+          Plateforme Initiative pour l'Emploi et l'Entrepreneuriat des Jeunes. Bénéficiez d'un prêt d'honneur sans garantie et d'un accompagnement sur-mesure pour propulser vos idées.
+        </p>
+        <div class="hero-buttons">
+          <button class="btn-primary" (click)="goToLogin()">
+            Accéder à la plateforme <i class="pi pi-arrow-right"></i>
+          </button>
+          <a href="#programme" class="btn-secondary">Découvrir le programme</a>
+        </div>
+      </div>
+      <div class="hero-image">
+        <!-- Abstract Illustration / Graphic -->
+        <div class="illustration-container">
+          <div class="card-float card-1">
+            <i class="pi pi-check-circle text-green-500"></i>
+            <div>
+              <h4>Prêt d'Honneur</h4>
+              <p>500 000 FCFA</p>
+            </div>
+          </div>
+          <div class="card-float card-2">
+            <i class="pi pi-chart-line text-blue-500"></i>
+            <div>
+              <h4>Zéro Intérêt</h4>
+              <p>Sans garantie</p>
+            </div>
+          </div>
+          <div class="main-illustration"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats Section -->
+  <section class="stats-section">
+    <div class="container stats-container">
+      <div class="stat-item" *ngFor="let s of stats">
+        <h2 class="stat-val">{{ s.value }}</h2>
+        <h4 class="stat-name">{{ s.label }}</h4>
+        <p class="stat-desc">{{ s.sublabel }}</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Services Section -->
+  <section class="services-section" id="programme">
+    <div class="container">
+      <div class="section-title text-center">
+        <h2>Un programme complet pour votre réussite</h2>
+        <p>Découvrez les avantages exclusifs offerts par la PIEEJ pour transformer votre projet en succès.</p>
+      </div>
+      <div class="services-grid">
+        <div class="service-box" *ngFor="let s of services">
+          <div class="icon-wrapper">{{ s.icon }}</div>
+          <h3>{{ s.title }}</h3>
+          <p>{{ s.description }}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Steps Section -->
+  <section class="steps-section" id="etapes">
+    <div class="container">
+      <div class="section-title">
+        <h2>Comment ça marche ?</h2>
+        <p>Un processus simple et transparent de la candidature au financement.</p>
+      </div>
+      <div class="steps-wrapper">
+        <div class="step-box" *ngFor="let step of steps">
+          <div class="step-number">{{ step.num }}</div>
+          <h3 class="step-title">{{ step.title }}</h3>
+          <p class="step-desc">{{ step.desc }}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Section -->
+  <section class="cta-section">
+    <div class="container text-center">
+      <h2>Prêt à donner vie à votre projet ?</h2>
+      <p>Rejoignez les entrepreneurs des régions de Fatick et Diourbel qui bénéficient déjà de la PIEEJ.</p>
+      <button class="btn-primary btn-large" (click)="goToLogin()">
+        Se connecter à l'espace
+      </button>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="portal-footer" id="contact">
+    <div class="container footer-container">
+      <div class="footer-info">
+        <div class="logo">
+          <span class="logo-icon">I</span>
+          <div class="logo-text">
+            <span class="logo-title text-white">INITIATIVE</span>
+            <span class="logo-subtitle text-gray">FATICK &bull; DIOURBEL</span>
+          </div>
+        </div>
+        <p>Plateforme de suivi et d'évaluation dédiée aux jeunes entrepreneurs sénégalais.</p>
+      </div>
+      <div class="footer-links">
+        <h4>Navigation</h4>
+        <ul>
+          <li><a href="#accueil">Accueil</a></li>
+          <li><a href="#programme">Programme</a></li>
+          <li><a href="#etapes">Processus</a></li>
+        </ul>
+      </div>
+      <div class="footer-contact">
+        <h4>Contact</h4>
+        <p><i class="pi pi-envelope"></i> contact&#64;pieej.sn</p>
+        <p><i class="pi pi-map-marker"></i> Fatick / Diourbel, Sénégal</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="container text-center">
+        <p>&copy; 2026 PIEEJ. Tous droits réservés.</p>
+      </div>
+    </div>
+  </footer>
+</div>

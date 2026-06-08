@@ -1,0 +1,105 @@
+<div class="page-header">
+    <div class="page-title">
+        <h1>Tableau de bord PIEEJ</h1>
+        <p>Aperçu global des activités et des financements</p>
+    </div>
+</div>
+
+<!-- KPIs -->
+<div class="kpi-grid">
+    <div class="kpi-card">
+        <div class="kpi-icon primary"><i class="pi pi-users"></i></div>
+        <div class="kpi-content">
+            <span class="kpi-label">Total Entrepreneurs</span>
+            <span class="kpi-value">{{ totalEntrepreneurs }}</span>
+        </div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-icon success"><i class="pi pi-money-bill"></i></div>
+        <div class="kpi-content">
+            <span class="kpi-label">Fonds Alloués</span>
+            <span class="kpi-value">{{ totalPret | number:'1.0-0':'fr-FR' }} FCFA</span>
+        </div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-icon warning"><i class="pi pi-chart-pie"></i></div>
+        <div class="kpi-content">
+            <span class="kpi-label">Taux de Recouvrement</span>
+            <span class="kpi-value">{{ tauxRemboursement }}%</span>
+        </div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-icon danger"><i class="pi pi-bell"></i></div>
+        <div class="kpi-content">
+            <span class="kpi-label">Alertes Actives</span>
+            <span class="kpi-value">{{ nbAlertes }}</span>
+        </div>
+    </div>
+</div>
+
+<!-- Main Content Grid -->
+<div class="dashboard-grid">
+    <!-- Left Column -->
+    <div class="col-left">
+        <!-- Alertes (Notifications) -->
+        <p-card header="Alertes & Notifications" styleClass="mb-4 dashboard-card">
+            <div class="alertes-list">
+                <div *ngIf="alertes.length === 0" class="empty-state">
+                    <i class="pi pi-check-circle"></i>
+                    <p>Aucune alerte à signaler.</p>
+                </div>
+                
+                <div *ngFor="let alerte of alertes.slice(0, 5)" class="alerte-item" [ngClass]="alerte.type">
+                    <div class="alerte-icon">
+                        <i [class]="alerte.icon"></i>
+                    </div>
+                    <div class="alerte-content">
+                        <h4>{{ alerte.titre }}</h4>
+                        <p>{{ alerte.message }}</p>
+                    </div>
+                    <button pButton icon="pi pi-arrow-right" class="p-button-rounded p-button-text p-button-sm" 
+                            [routerLink]="['/suivi-entrepreneurs', alerte.id]"></button>
+                </div>
+            </div>
+            <div class="card-footer" *ngIf="alertes.length > 5">
+                <a routerLink="/rapports">Voir toutes les alertes ({{ alertes.length }})</a>
+            </div>
+        </p-card>
+
+        <!-- Répartition géographique -->
+        <p-card header="Répartition des fonds par département" styleClass="dashboard-card">
+            <div class="chart-container">
+                <p-chart type="bar" [data]="financeChartData" [options]="chartOptions" height="250px"></p-chart>
+            </div>
+        </p-card>
+    </div>
+
+    <!-- Right Column -->
+    <div class="col-right">
+        <!-- Agenda : Prochaines Visites -->
+        <p-card header="Agenda : Prochaines Visites Terrain" styleClass="dashboard-card agenda-card">
+            <div class="agenda-list">
+                <div *ngIf="prochainesVisites.length === 0" class="empty-state">
+                    <i class="pi pi-calendar"></i>
+                    <p>Aucune visite programmée.</p>
+                </div>
+
+                <div *ngFor="let visite of prochainesVisites" class="agenda-item">
+                    <div class="agenda-date">
+                        <span class="day">{{ visite.date | date:'dd' }}</span>
+                        <span class="month">{{ visite.date | date:'MMM':'':'fr-FR' }}</span>
+                    </div>
+                    <div class="agenda-details">
+                        <h4>{{ visite.entrepreneur }}</h4>
+                        <p><i class="pi pi-map-marker"></i> {{ visite.objectif }}</p>
+                    </div>
+                    <button pButton icon="pi pi-eye" class="p-button-rounded p-button-text p-button-sm"
+                            [routerLink]="['/suivi-entrepreneurs', visite.id]"></button>
+                </div>
+            </div>
+            <div class="card-footer" *ngIf="prochainesVisites.length > 0">
+                <a routerLink="/entrepreneurs">Voir tous les entrepreneurs</a>
+            </div>
+        </p-card>
+    </div>
+</div>

@@ -1,0 +1,102 @@
+<p-toast position="top-right"></p-toast>
+
+<app-confirm-modal
+  [(visible)]="showConfirmDelete"
+  title="Êtes-vous sûr ?"
+  [message]="confirmDeleteMessage"
+  acceptLabel="Oui, supprimer"
+  rejectLabel="Annuler"
+  (accepted)="onConfirmDelete()">
+</app-confirm-modal>
+
+
+<div class="section-toolbar">
+  <span class="section-count">{{ subventions.length }} campagne(s)</span>
+  <button pButton label="+ Nouvelle Campagne" class="p-button-success" (click)="openNew()"></button>
+</div>
+
+<p-table [value]="subventions" [rowHover]="true" responsiveLayout="scroll" styleClass="p-datatable-striped">
+  <ng-template pTemplate="header">
+    <tr>
+      <th>ANNÉE</th>
+      <th>BUDGET GLOBAL</th>
+      <th>SECTEURS ÉLIGIBLES</th>
+      <th class="text-center">STATUT</th>
+      <th class="text-center">ACTIONS</th>
+    </tr>
+  </ng-template>
+  <ng-template pTemplate="body" let-s>
+    <tr>
+      <td><strong>{{ s.annee }}</strong></td>
+      <td>{{ s.budgetGlobal | number }} FCFA</td>
+      <td>
+        <div class="secteur-tags">
+          <span *ngFor="let id of s.secteursEligibles" class="secteur-tag">
+            {{ getSecteurNoms([id]) }}
+          </span>
+        </div>
+      </td>
+      <td class="text-center">
+        <span [class]="s.statut === 'Ouvert' ? 'badge-ouvert' : 'badge-ferme'">{{ s.statut }}</span>
+      </td>
+      <td class="text-center" style="width:80px">
+        <button pButton icon="pi pi-ellipsis-v" class="p-button-text p-button-rounded p-button-secondary"
+          (click)="toggleMenu(menu_sub, $event, s)">
+        </button>
+        <p-menu #menu_sub [model]="menuItems" [popup]="true" appendTo="body"></p-menu>
+      </td>
+    </tr>
+  </ng-template>
+  <ng-template pTemplate="emptymessage">
+    <tr>
+      <td colspan="5" class="text-center p-4">Aucune campagne de subvention configurée.</td>
+    </tr>
+  </ng-template>
+</p-table>
+
+<!-- Dialog -->
+<p-dialog
+  [(visible)]="showDialog"
+  [header]="editMode ? 'Modifier la campagne' : 'Nouvelle campagne de subvention'"
+  [modal]="true"
+  [style]="{ width: '550px' }"
+  [draggable]="false">
+  <div class="dialog-form">
+    <div class="form-row">
+      <div class="dialog-field">
+        <label>Année *</label>
+        <p-inputNumber [(ngModel)]="currentSubvention.annee" [useGrouping]="false" styleClass="w-full"></p-inputNumber>
+      </div>
+      <div class="dialog-field">
+        <label>Budget Global (FCFA)</label>
+        <p-inputNumber [(ngModel)]="currentSubvention.budgetGlobal" styleClass="w-full"></p-inputNumber>
+      </div>
+    </div>
+
+    <div class="dialog-field">
+      <label>Statut</label>
+      <select class="statut-select" [(ngModel)]="currentSubvention.statut">
+        <option value="Ouvert">Ouvert</option>
+        <option value="Fermé">Fermé</option>
+      </select>
+    </div>
+
+    <div class="dialog-field">
+      <label>Secteurs éligibles</label>
+      <p-multiSelect
+        [options]="secteurs"
+        [(ngModel)]="currentSubvention.secteursEligibles"
+        optionLabel="nom"
+        optionValue="id"
+        placeholder="Sélectionner les secteurs éligibles"
+        display="chip"
+        appendTo="body"
+        styleClass="w-full">
+      </p-multiSelect>
+    </div>
+  </div>
+  <ng-template pTemplate="footer">
+    <button pButton label="Annuler" class="p-button-outlined" (click)="showDialog = false"></button>
+    <button pButton label="Enregistrer" class="p-button-success" (click)="save()"></button>
+  </ng-template>
+</p-dialog>

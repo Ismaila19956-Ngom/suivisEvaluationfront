@@ -1,0 +1,109 @@
+<p-toast position="top-right"></p-toast>
+
+<app-confirm-modal
+  [(visible)]="showConfirmDelete"
+  title="Êtes-vous sûr ?"
+  [message]="confirmDeleteMessage"
+  acceptLabel="Oui, supprimer"
+  rejectLabel="Annuler"
+  (accepted)="onConfirmDelete()">
+</app-confirm-modal>
+
+<div class="page-header">
+  <div>
+    <h2 class="page-title">Entrepreneurs</h2>
+    <p class="breadcrumb-text">Accueil &rsaquo; Entrepreneurs &rsaquo; Liste</p>
+  </div>
+  <div class="header-actions">
+    <span class="p-input-icon-left">
+      <i class="pi pi-search"></i>
+      <input
+        pInputText
+        type="text"
+        placeholder="Recherche..."
+        [(ngModel)]="globalFilter"
+        (input)="onSearch($event)"
+      />
+    </span>
+    <button *ngIf="authService.hasPermission('CREATE_ENTREPRENEUR') || authService.hasPermission('ALL_ACCESS')" pButton routerLink="/app/entrepreneurs/nouveau" label="+ Nouvel Entrepreneur" class="p-button-success"></button>
+  </div>
+</div>
+
+<p-card>
+  <ng-template pTemplate="content">
+
+
+
+    <!-- Table -->
+    <p-table
+      #dt
+      [value]="entrepreneurs"
+      [paginator]="true"
+      [rows]="10"
+      [globalFilterFields]="['nom','prenom','departement','projet']"
+      [rowHover]="true"
+      responsiveLayout="scroll"
+      styleClass="p-datatable-striped"
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th pSortableColumn="nom">NOM &amp; PRÉNOM <p-sortIcon field="nom" /></th>
+          <th pSortableColumn="departement">DÉPARTEMENT <p-sortIcon field="departement" /></th>
+          <th pSortableColumn="projet">PROJET <p-sortIcon field="projet" /></th>
+          <th class="text-right">MONTANT REÇU</th>
+          <th>STATUT PAIEMENT</th>
+          <th class="text-center">ACTIONS</th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-e>
+        <tr>
+          <td>
+            <div class="name-cell">
+              <div>
+                <div class="primary-text">{{ e.prenom }} {{ e.nom }}</div>
+                <div class="secondary-text">{{ e.domaineActivite }}</div>
+              </div>
+            </div>
+          </td>
+
+          <td>
+            <span [class]="e.departement === 'Fatick' ? 'badge-fatick' : 'badge-diourbel'">
+              {{ e.departement }}
+            </span>
+          </td>
+
+          <td>{{ e.projet }}</td>
+
+          <td class="text-right font-semibold">{{ e.montantPret | number }} FCFA</td>
+
+          <td style="min-width:160px">
+            <div class="progress-row">
+              <p-progressBar [value]="e.statutPaiement" [showValue]="false" styleClass="progress-sm" />
+              <span class="progress-label">{{ e.statutPaiement }}%</span>
+            </div>
+          </td>
+
+          <td class="text-center" style="white-space: nowrap;">
+            <button type="button" pButton icon="pi pi-eye" 
+                    class="p-button-rounded p-button-text p-button-info mr-2" 
+                    pTooltip="Consulter le suivi" tooltipPosition="top"
+                    (click)="$event.preventDefault(); $event.stopPropagation(); goToSuivi(e)"></button>
+            <button pButton icon="pi pi-ellipsis-v" 
+                    class="p-button-rounded p-button-text menu-btn" 
+                    style="color: #6c757d;"
+                    (click)="toggleMenu(menu, $event, e)"></button>
+            <p-menu #menu [popup]="true" [model]="menuItems" appendTo="body"></p-menu>
+          </td>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="6" class="text-center p-4">Aucun entrepreneur trouvé.</td>
+        </tr>
+      </ng-template>
+    </p-table>
+
+  </ng-template>
+</p-card>

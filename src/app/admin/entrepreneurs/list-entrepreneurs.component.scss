@@ -1,0 +1,47 @@
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+}
+.page-title { margin: 0; font-size: 1.4rem; font-weight: 700; color: var(--text-primary); }
+.breadcrumb-text { margin: 2px 0 0; font-size: 0.8rem; color: var(--text-secondary); }
+
+/* Header Actions */
+.header-actions {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+/* Avatar */
+.name-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.avatar {
+  width: 36px; height: 36px;
+  background: var(--primary-light);
+  color: var(--primary-color);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700;
+  font-size: 0.8rem;
+  flex-shrink: 0;
+}
+.primary-text { font-weight: 600; font-size: 0.9rem; }
+.secondary-text { font-size: 0.75rem; color: var(--text-secondary); }
+
+/* Progress */
+.progress-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.progress-sm { flex: 1; height: 8px !important; border-radius: 4px !important; }
+.progress-label { font-size: 0.78rem; color: var(--text-secondary); width: 32px; flex-shrink: 0; }
+
+.font-semibold { font-weight: 600; }
+.text-center { text-align: center; }
+.text-right { text-align: right; }

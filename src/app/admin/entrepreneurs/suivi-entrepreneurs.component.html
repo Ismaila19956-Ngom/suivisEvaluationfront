@@ -1,0 +1,622 @@
+<p-toast position="top-right"></p-toast>
+<!-- ── En-tête ──────────────────────────────────────────────── -->
+<div class="page-header" *ngIf="entrepreneur">
+  <div>
+    <a routerLink="/entrepreneurs" class="back-link">
+      <i class="pi pi-arrow-left"></i> Retour à la liste
+    </a>
+    <h2 class="page-title">{{ entrepreneur.prenom }} {{ entrepreneur.nom }}</h2>
+    <p class="breadcrumb-text">
+      Accueil &rsaquo; Entrepreneurs &rsaquo;
+      <span [class]="entrepreneur.departement === 'Fatick' ? 'badge-fatick' : 'badge-diourbel'">
+        {{ entrepreneur.departement }}
+      </span>
+      &rsaquo; {{ entrepreneur.projet }}
+    </p>
+  </div>
+  <button pButton icon="pi pi-print" label="État de paiement"
+    class="p-button-outlined" (click)="showPrintDialog = true"
+    pTooltip="Générer un état de paiement imprimable">
+  </button>
+</div>
+
+<!-- ── Onglets ──────────────────────────────────────────────── -->
+<p-card *ngIf="entrepreneur" class="tab-card">
+  <p-tabView>
+
+    <!-- ══ Onglet 1 : Suivi Terrain ══════════════════════════ -->
+    <p-tabPanel header="📍 Suivi Terrain">
+
+      <!-- Toolbar -->
+      <div class="tab-toolbar">
+        <span class="visite-count">
+          <i class="pi pi-map-marker"></i>
+          <strong>{{ entrepreneur.visites.length }}</strong> visite(s) terrain reçue(s)
+        </span>
+        <button pButton icon="pi pi-plus" label="Enregistrer une visite"
+          class="p-button-success" (click)="openNewVisite()">
+        </button>
+      </div>
+
+      <!-- Tableau des visites -->
+      <p-table [value]="entrepreneur.visites" [rowHover]="true"
+        responsiveLayout="scroll" styleClass="p-datatable-striped">
+        <ng-template pTemplate="header">
+          <tr>
+            <th style="width:120px">DATE</th>
+            <th>OBJET</th>
+            <th>ANIMATEUR</th>
+            <th>NIV. AVANCEMENT</th>
+            <th class="text-center" style="width:100px">ACTION</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-v>
+          <tr>
+            <td><strong>{{ v.date }}</strong></td>
+            <td>{{ v.objet }}</td>
+            <td>
+              <span class="animateur-badge">
+                <i class="pi pi-user"></i> {{ v.animateur }}
+              </span>
+            </td>
+            <td>
+              <p-progressBar [value]="v.niveauAvancement" [showValue]="true" styleClass="mt-2"></p-progressBar>
+            </td>
+            <td class="text-center">
+              <button pButton icon="pi pi-print" class="p-button-text p-button-secondary" pTooltip="Imprimer la Fiche" (click)="printVisite(v)"></button>
+            </td>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+          <tr><td colspan="4" class="empty-msg">Aucune visite terrain enregistrée.</td></tr>
+        </ng-template>
+      </p-table>
+    </p-tabPanel>
+
+    <!-- ══ Onglet 2 : Incubation ══════════════════════════════ -->
+    <p-tabPanel header="🎓 Incubation">
+      <div class="incubation-form">
+
+        <div class="incub-row">
+          <div class="incub-info">
+            <i class="pi pi-users incub-icon"></i>
+            <div>
+              <div class="incub-title">Session de mentorat suivie</div>
+              <div class="incub-desc">L'entrepreneur a-t-il bénéficié de séances de mentorat ?</div>
+            </div>
+          </div>
+          <div class="incub-control">
+            <p-dropdown
+              [options]="etatOptions"
+              [(ngModel)]="incubation.mentorat"
+              optionLabel="label"
+              optionValue="value"
+              appendTo="body"
+              styleClass="incub-dropdown">
+            </p-dropdown>
+            <p-tag [value]="incubation.mentorat" [severity]="badgeSeverity(incubation.mentorat)"></p-tag>
+          </div>
+        </div>
+
+        <div class="incub-row">
+          <div class="incub-info">
+            <i class="pi pi-building incub-icon"></i>
+            <div>
+              <div class="incub-title">Participation visite d'entreprise</div>
+              <div class="incub-desc">L'entrepreneur a-t-il participé à une visite d'entreprise modèle ?</div>
+            </div>
+          </div>
+          <div class="incub-control">
+            <p-dropdown
+              [options]="etatOptions"
+              [(ngModel)]="incubation.visiteEntreprise"
+              optionLabel="label"
+              optionValue="value"
+              appendTo="body"
+              styleClass="incub-dropdown">
+            </p-dropdown>
+            <p-tag [value]="incubation.visiteEntreprise" [severity]="badgeSeverity(incubation.visiteEntreprise)"></p-tag>
+          </div>
+        </div>
+
+        <div class="incub-footer">
+          <button pButton label="Enregistrer" icon="pi pi-check"
+            class="p-button-success" (click)="saveIncubation()">
+          </button>
+        </div>
+
+      </div>
+    </p-tabPanel>
+
+    <!-- ══ Onglet 3 : Remboursements ══════════════════════════ -->
+    <p-tabPanel header="💰 Remboursements">
+
+      <!-- Toolbar -->
+      <div class="tab-toolbar">
+        <span class="visite-count">
+          <i class="pi pi-list"></i>
+          <strong>{{ entrepreneur.remboursements.length }}</strong> versement(s) enregistré(s)
+        </span>
+        <button pButton icon="pi pi-plus" label="Ajouter un versement"
+          class="p-button-success" (click)="openNewRemb()">
+        </button>
+      </div>
+
+      <!-- Tableau des remboursements -->
+      <p-table [value]="entrepreneur.remboursements" [rowHover]="true"
+        responsiveLayout="scroll" styleClass="p-datatable-striped">
+        <ng-template pTemplate="header">
+          <tr>
+            <th>RÉFÉRENCE</th>
+            <th>DATE VERSEMENT</th>
+            <th>DATE ÉCHÉANCE</th>
+            <th class="text-right">MONTANT (FCFA)</th>
+            <th class="text-center">RETARD</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-r>
+          <tr>
+            <td><code class="ref">{{ r.reference }}</code></td>
+            <td>{{ r.date }}</td>
+            <td>{{ r.echeance }}</td>
+            <td class="text-right font-bold">{{ r.montant | number }}</td>
+            <td class="text-center">
+              <span *ngIf="!isEnRetard(r)" class="badge-ok">
+                <i class="pi pi-check"></i> À temps
+              </span>
+              <span *ngIf="isEnRetard(r)" class="badge-retard">
+                <i class="pi pi-exclamation-triangle"></i> {{ joursRetard(r) }}j
+              </span>
+            </td>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="footer">
+          <tr class="footer-row">
+            <td colspan="3"><strong>TOTAL VERSÉ</strong></td>
+            <td class="text-right"><strong>{{ totalVerse | number }} FCFA</strong></td>
+            <td></td>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+          <tr><td colspan="5" class="empty-msg">Aucun remboursement enregistré.</td></tr>
+        </ng-template>
+      </p-table>
+
+      <!-- Résumé financier -->
+      <div class="financial-summary">
+        <div class="summary-row">
+          <span class="summary-label"><i class="pi pi-credit-card"></i> Montant total du prêt</span>
+          <span class="summary-value">{{ entrepreneur.montantPret | number }} FCFA</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-label"><i class="pi pi-check-circle"></i> Total versé</span>
+          <span class="summary-value text-green">{{ totalVerse | number }} FCFA</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-label"><i class="pi pi-clock"></i> Restant à verser</span>
+          <span class="summary-value text-orange">{{ reliquat | number }} FCFA</span>
+        </div>
+        <div class="summary-progress">
+          <div class="progress-labels">
+            <span>Taux de remboursement</span>
+            <span><strong>{{ tauxRemboursement }}%</strong></span>
+          </div>
+          <p-progressBar [value]="tauxRemboursement" [showValue]="false" styleClass="progress-main"></p-progressBar>
+        </div>
+      </div>
+
+    </p-tabPanel>
+
+  </p-tabView>
+</p-card>
+
+<!-- ── Not found ─────────────────────────────────────────────── -->
+<div *ngIf="!entrepreneur" class="not-found">
+  <i class="pi pi-exclamation-triangle"></i>
+  <p>Entrepreneur introuvable.</p>
+  <a routerLink="/entrepreneurs">
+    <button pButton label="Retour à la liste"></button>
+  </a>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════════════
+     DIALOGUE : Nouvelle visite terrain (Wizard)
+══════════════════════════════════════════════════════════════════ -->
+<p-dialog [(visible)]="showVisiteDialog" header="Fiche de Suivi – Visite de Terrain"
+  [modal]="true" [style]="{width: '1000px', 'max-width': '95vw'}" [draggable]="false" [focusOnShow]="false" styleClass="custom-dialog">
+  
+  <!-- Focus catcher dummy to prevent calendar from opening automatically -->
+  <span tabindex="0" style="position: absolute; top: -9999px; left: -9999px; width: 1px; height: 1px; overflow: hidden;"></span>
+
+  <div class="progress-steps mb-4">
+    <div class="steps-row">
+      <!-- Etape 1 -->
+      <div class="step" (click)="goToStep(1)" [class.active]="currentStep === 1" [class.completed]="currentStep > 1">
+        <div class="step-circle"><span>1</span></div>
+        <div class="step-label">INFOS</div>
+      </div>
+      <!-- Etape 2 -->
+      <div class="step" (click)="goToStep(2)" [class.active]="currentStep === 2" [class.completed]="currentStep > 2">
+        <div class="step-circle"><span>2</span></div>
+        <div class="step-label">TECHNIQUE</div>
+      </div>
+      <!-- Etape 3 -->
+      <div class="step" (click)="goToStep(3)" [class.active]="currentStep === 3" [class.completed]="currentStep > 3">
+        <div class="step-circle"><span>3</span></div>
+        <div class="step-label">FINANCIER</div>
+      </div>
+      <!-- Etape 4 -->
+      <div class="step" (click)="goToStep(4)" [class.active]="currentStep === 4" [class.completed]="currentStep > 4">
+        <div class="step-circle"><span>4</span></div>
+        <div class="step-label">DIFFICULTÉS</div>
+      </div>
+      <!-- Etape 5 -->
+      <div class="step" (click)="goToStep(5)" [class.active]="currentStep === 5" [class.completed]="currentStep > 5">
+        <div class="step-circle"><span>5</span></div>
+        <div class="step-label">RECOM.</div>
+      </div>
+      <!-- Etape 6 -->
+      <div class="step" (click)="goToStep(6)" [class.active]="currentStep === 6" [class.completed]="currentStep > 6">
+        <div class="step-circle"><span>6</span></div>
+        <div class="step-label">RÉCAP</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="dialog-form" style="padding: 10px;">
+    
+    <!-- STEP 1 : I. INFORMATIONS & II. OBJET -->
+    <div *ngIf="currentStep === 1">
+      <h5 class="text-primary mb-3">I. Informations Générales & II. Objet de la visite</h5>
+      
+      <div class="grid form-row-2 mb-3">
+        <div class="dialog-field">
+          <label>Date de visite *</label>
+          <p-calendar [(ngModel)]="newVisiteDateObj" dateFormat="dd/mm/yy" [showIcon]="true" placeholder="Sélectionner une date" appendTo="body" styleClass="w-full"></p-calendar>
+        </div>
+        <div class="dialog-field">
+          <label>Agent de suivi PIEEJ *</label>
+          <input pInputText [(ngModel)]="newVisite.animateur" placeholder="Nom de l'agent" class="w-full" />
+        </div>
+      </div>
+      <div class="dialog-field mb-3">
+        <label>Lieu de visite</label>
+        <input pInputText [(ngModel)]="newVisite.lieu" placeholder="Lieu" class="w-full" />
+      </div>
+
+      <h6 class="mt-4">Objet de la visite</h6>
+      <div class="dialog-field">
+        <p-dropdown [options]="objetOptions" [(ngModel)]="newVisite.objet" optionLabel="label" optionValue="value" placeholder="Sélectionner l'objet" appendTo="body" styleClass="w-full"></p-dropdown>
+      </div>
+      <div class="dialog-field mt-3" *ngIf="newVisite.objet === 'Autre'">
+        <label>Préciser l'objet</label>
+        <input pInputText [(ngModel)]="newVisite.objetAutre" class="w-full" />
+      </div>
+    </div>
+
+    <!-- STEP 2 : III. SUIVI TECHNIQUE -->
+    <div *ngIf="currentStep === 2">
+      <h5 class="text-primary mb-3">III. Suivi Technique</h5>
+      
+      <div class="dialog-field mb-3">
+        <label>Activités prévues</label>
+        <textarea pInputTextarea [(ngModel)]="newVisite.activitesPrevues" [rows]="2" class="w-full"></textarea>
+      </div>
+      <div class="dialog-field mb-3">
+        <label>Activités réalisées</label>
+        <textarea pInputTextarea [(ngModel)]="newVisite.activitesRealisees" [rows]="2" class="w-full"></textarea>
+      </div>
+      <div class="dialog-field mb-3">
+        <label>Niveau d'avancement estimé (%)</label>
+        <p-inputNumber [(ngModel)]="newVisite.niveauAvancement" [min]="0" [max]="100" suffix=" %" styleClass="w-full"></p-inputNumber>
+      </div>
+      <div class="dialog-field mb-3">
+        <label>Constats techniques (équipements, production, organisation, qualité)</label>
+        <textarea pInputTextarea [(ngModel)]="newVisite.constatsTechniques" [rows]="3" class="w-full"></textarea>
+      </div>
+    </div>
+
+    <!-- STEP 3 : IV. SUIVI FINANCIER -->
+    <div *ngIf="currentStep === 3">
+      <h5 class="text-primary mb-3">IV. Suivi Financier</h5>
+      
+      <div class="form-row-2 mb-3">
+        <div class="dialog-field">
+          <label>Montant total du financement (FCFA)</label>
+          <p-inputNumber [(ngModel)]="newVisite.montantTotal" mode="currency" currency="XOF" locale="fr-FR" [disabled]="true" styleClass="w-full bg-light"></p-inputNumber>
+        </div>
+        <div class="dialog-field">
+          <label>Montant utilisé à ce jour (FCFA)</label>
+          <p-inputNumber [(ngModel)]="newVisite.montantUtilise" mode="currency" currency="XOF" locale="fr-FR" styleClass="w-full"></p-inputNumber>
+        </div>
+      </div>
+      
+      <div class="form-row-2 mb-3">
+        <div class="dialog-field">
+          <label>Utilisation conforme au budget</label>
+          <p-dropdown [options]="ouiNonOptions" [(ngModel)]="newVisite.utilisationConforme" optionLabel="label" optionValue="value" appendTo="body" styleClass="w-full"></p-dropdown>
+        </div>
+        <div class="dialog-field">
+          <label>Pièces justificatives disponibles</label>
+          <p-dropdown [options]="ouiNonOptions" [(ngModel)]="newVisite.piecesJustificatives" optionLabel="label" optionValue="value" appendTo="body" styleClass="w-full"></p-dropdown>
+        </div>
+      </div>
+      
+      <div class="dialog-field mb-3">
+        <label>Situation de remboursement (si applicable)</label>
+        <input pInputText [(ngModel)]="newVisite.situationRemboursement" class="w-full bg-light" [disabled]="true" />
+      </div>
+    </div>
+
+    <!-- STEP 4 : V. DIFFICULTÉS ET CONTRAINTES -->
+    <div *ngIf="currentStep === 4">
+      <h5 class="text-primary mb-3">V. Difficultés et Contraintes</h5>
+      
+      <div class="grid mb-3" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+        <div class="flex align-items-center">
+          <p-checkbox [(ngModel)]="newVisite.difficultesTechniques" [binary]="true" inputId="diffTech"></p-checkbox>
+          <label for="diffTech" class="ml-2">Techniques</label>
+        </div>
+        <div class="flex align-items-center">
+          <p-checkbox [(ngModel)]="newVisite.difficultesFinancieres" [binary]="true" inputId="diffFin"></p-checkbox>
+          <label for="diffFin" class="ml-2">Financières</label>
+        </div>
+        <div class="flex align-items-center">
+          <p-checkbox [(ngModel)]="newVisite.difficultesOrganisationnelles" [binary]="true" inputId="diffOrg"></p-checkbox>
+          <label for="diffOrg" class="ml-2">Organisationnelles</label>
+        </div>
+        <div class="flex align-items-center">
+          <p-checkbox [(ngModel)]="newVisite.difficultesAutres" [binary]="true" inputId="diffAutre"></p-checkbox>
+          <label for="diffAutre" class="ml-2">Autres</label>
+        </div>
+      </div>
+      
+      <div class="dialog-field">
+        <label>Description des difficultés</label>
+        <textarea pInputTextarea [(ngModel)]="newVisite.descriptionDifficultes" [rows]="3" class="w-full"></textarea>
+      </div>
+    </div>
+
+    <!-- STEP 5 : VI. & VII. RECOMMANDATIONS & APPRECIATION -->
+    <div *ngIf="currentStep === 5">
+      <h5 class="text-primary mb-3">VI. Mesures Correctives et Recommandations</h5>
+      
+      <div class="dialog-field mb-4">
+        <label>Mesures correctives</label>
+        <textarea pInputTextarea [(ngModel)]="newVisite.mesuresCorrectives" [rows]="2" class="w-full"></textarea>
+      </div>
+      <div class="dialog-field mb-4">
+        <label>Recommandations</label>
+        <textarea pInputTextarea [(ngModel)]="newVisite.recommandations" [rows]="2" class="w-full"></textarea>
+      </div>
+      
+      <h5 class="text-primary mb-3">VII. Appréciation générale du projet</h5>
+      <div class="dialog-field">
+        <p-dropdown [options]="appreciationOptions" [(ngModel)]="newVisite.appreciationGenerale" optionLabel="label" optionValue="value" placeholder="Sélectionner l'appréciation" appendTo="body" styleClass="w-full"></p-dropdown>
+      </div>
+    </div>
+
+    <!-- STEP 6 : VIII. OBSERVATIONS ET ENGAGEMENTS -->
+    <div *ngIf="currentStep === 6">
+      <h5 class="text-primary mb-3">VIII. Observations et Engagements</h5>
+      
+      <div class="dialog-field mb-4">
+        <label>Observations de l'agent de suivi</label>
+        <textarea pInputTextarea [(ngModel)]="newVisite.observations" [rows]="3" class="w-full"></textarea>
+      </div>
+      <div class="dialog-field mb-4">
+        <label>Engagement du bénéficiaire</label>
+        <textarea pInputTextarea [(ngModel)]="newVisite.engagementBeneficiaire" [rows]="3" class="w-full"></textarea>
+      </div>
+    </div>
+
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="wizard-footer w-full" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+      <div>
+        <button pButton label="Annuler" class="p-button-text text-danger" (click)="showVisiteDialog = false"></button>
+      </div>
+      <div class="flex gap-2">
+        <button pButton label="Précédent" icon="pi pi-chevron-left" class="p-button-outlined" (click)="prevStep()" [disabled]="currentStep === 1"></button>
+        <button pButton label="Suivant" iconPos="right" icon="pi pi-chevron-right" class="p-button-primary" (click)="nextStep()" *ngIf="currentStep < totalSteps"></button>
+        <button pButton label="Enregistrer" icon="pi pi-check" class="p-button-success" (click)="saveVisite()" *ngIf="currentStep === totalSteps"></button>
+      </div>
+    </div>
+  </ng-template>
+</p-dialog>
+
+
+<!-- ══════════════════════════════════════════════════════════════
+     DIALOGUE : Ajouter un versement
+══════════════════════════════════════════════════════════════════ -->
+<p-dialog [(visible)]="showRembDialog" header="Enregistrer un versement"
+  [modal]="true" [style]="{width: '550px'}" [draggable]="false" [focusOnShow]="false" styleClass="custom-dialog">
+  <div class="dialog-form">
+    <div class="form-row-2">
+      <div class="dialog-field">
+        <label>Référence</label>
+        <input pInputText [(ngModel)]="newRemb.reference" placeholder="Ex: RMB-010" class="w-full" />
+      </div>
+      <div class="dialog-field">
+        <label>Montant (FCFA) *</label>
+        <p-inputNumber [(ngModel)]="newRemb.montant" [min]="1" styleClass="w-full"></p-inputNumber>
+      </div>
+    </div>
+    <div class="form-row-2 mt-3">
+      <div class="dialog-field">
+        <label>Date du versement *</label>
+        <p-calendar [(ngModel)]="newRembDateObj" dateFormat="dd/mm/yy" [showIcon]="true" placeholder="Sélectionner une date" appendTo="body" styleClass="w-full"></p-calendar>
+      </div>
+      <div class="dialog-field">
+        <label>Date d'échéance</label>
+        <p-calendar [(ngModel)]="newRembEcheanceObj" dateFormat="dd/mm/yy" [showIcon]="true" placeholder="Sélectionner une date" appendTo="body" styleClass="w-full"></p-calendar>
+      </div>
+    </div>
+  </div>
+  <ng-template pTemplate="footer">
+    <button pButton label="Annuler" class="p-button-outlined" (click)="showRembDialog = false"></button>
+    <button pButton label="Enregistrer" icon="pi pi-check" class="p-button-success" (click)="saveRemb()"></button>
+  </ng-template>
+</p-dialog>
+
+
+<!-- ══════════════════════════════════════════════════════════════
+     DIALOGUE : État de paiement imprimable
+══════════════════════════════════════════════════════════════════ -->
+<p-dialog [(visible)]="showPrintDialog" header="🖨️ Générer un état de paiement"
+  [modal]="true" [style]="{width: '900px'}" [draggable]="false">
+
+  <div class="print-toolbar no-print">
+    <label><strong>Filtrer par département :</strong></label>
+    <select class="dept-select" [(ngModel)]="printFilter">
+      <option value="general">Tous les départements (État général)</option>
+      <option value="Fatick">Fatick</option>
+      <option value="Diourbel">Diourbel</option>
+      <option value="Dakar">Dakar</option>
+      <option value="Saint-Louis">Saint-Louis</option>
+      <option value="Thiès">Thiès</option>
+      <option value="Kaolack">Kaolack</option>
+    </select>
+    <button pButton icon="pi pi-print" label="Imprimer"
+      class="p-button-success" (click)="print()">
+    </button>
+  </div>
+
+  <!-- Zone imprimable -->
+  <div class="print-area">
+    <div class="print-header">
+      <h2>ÉTAT DE PAIEMENT – PRÊTS D'HONNEUR</h2>
+      <p>{{ printFilter === 'general' ? 'État général — Tous les départements' : 'Département : ' + printFilter }}</p>
+      <p>Généré le : {{ today | date:'dd/MM/yyyy' }}</p>
+    </div>
+
+    <table class="print-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>NOM & PRÉNOM</th>
+          <th>DÉPARTEMENT</th>
+          <th>PROJET</th>
+          <th class="text-right">MONTANT PRÊT</th>
+          <th class="text-right">TOTAL VERSÉ</th>
+          <th class="text-right">RESTANT</th>
+          <th class="text-center">TAUX</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let e of entrepreneursPrint; let i = index">
+          <td>{{ i + 1 }}</td>
+          <td><strong>{{ e.prenom }} {{ e.nom }}</strong></td>
+          <td>{{ e.departement }}</td>
+          <td>{{ e.projet }}</td>
+          <td class="text-right">{{ e.montantPret | number }}</td>
+          <td class="text-right text-green">{{ totalVersePrint(e) | number }}</td>
+          <td class="text-right text-orange">{{ reliquatPrint(e) | number }}</td>
+          <td class="text-center">
+            <span [class]="tauxPrint(e) >= 100 ? 'pct-done' : tauxPrint(e) >= 50 ? 'pct-mid' : 'pct-low'">
+              {{ tauxPrint(e) }}%
+            </span>
+          </td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr class="print-total">
+          <td colspan="4"><strong>TOTAUX ({{ entrepreneursPrint.length }} personnes)</strong></td>
+          <td class="text-right"><strong>{{ totalPretAll | number }} FCFA</strong></td>
+          <td class="text-right text-green"><strong>{{ totalVerseAll | number }} FCFA</strong></td>
+          <td class="text-right text-orange"><strong>{{ totalReliquatAll | number }} FCFA</strong></td>
+          <td></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+</p-dialog>
+
+<!-- ══════════════════════════════════════════════════════════════
+     ZONE IMPRESSION : FICHE DE SUIVI – VISITE DE TERRAIN
+══════════════════════════════════════════════════════════════════ -->
+<div class="print-area" *ngIf="visiteToPrint">
+  <div style="text-align: center; margin-bottom: 20px;">
+    <h2 style="margin:0; text-decoration: underline;">FICHE DE SUIVI – VISITE DE TERRAIN</h2>
+    <h3 style="margin:5px 0;">PROJETS FINANCÉS PAR LA PIEEJ</h3>
+    <p style="font-style: italic; font-size: 14px;">Cette fiche est utilisée par les agents de suivi lors des visites de terrain afin d’apprécier l’état d’avancement technique et financier des projets financés par la PIEEJ.</p>
+  </div>
+
+  <h4 style="background-color: #f0f0f0; padding: 5px; border-left: 5px solid #000;">I. INFORMATIONS GÉNÉRALES</h4>
+  <p><strong>Nom du bénéficiaire :</strong> {{ entrepreneur?.prenom }} {{ entrepreneur?.nom }}</p>
+  <p><strong>Téléphone :</strong> {{ entrepreneur?.telephone || '..................................................................' }}</p>
+  <p><strong>Adresse / Localisation du projet :</strong> {{ entrepreneur?.localisation }}</p>
+  <p><strong>Département / Commune :</strong> {{ entrepreneur?.departement }}</p>
+  <p><strong>Nom du projet :</strong> {{ entrepreneur?.projet }}</p>
+  <p><strong>Secteur d’activité :</strong> {{ entrepreneur?.domaineActivite }}</p>
+  <p><strong>Date de la visite :</strong> {{ visiteToPrint.date }}</p>
+  <p><strong>Agent de suivi PIEEJ :</strong> {{ visiteToPrint.animateur }}</p>
+
+  <h4 style="background-color: #f0f0f0; padding: 5px; border-left: 5px solid #000;">II. OBJET DE LA VISITE</h4>
+  <p>
+    <input type="checkbox" [checked]="visiteToPrint.objet === 'Démarrage'" /> Visite de démarrage &nbsp;&nbsp;
+    <input type="checkbox" [checked]="visiteToPrint.objet === 'Suivi périodique'" /> Suivi périodique &nbsp;&nbsp;
+    <input type="checkbox" [checked]="visiteToPrint.objet === 'Suivi financier'" /> Suivi financier &nbsp;&nbsp;
+    <input type="checkbox" [checked]="visiteToPrint.objet === 'Suivi technique'" /> Suivi technique &nbsp;&nbsp;
+    <input type="checkbox" [checked]="visiteToPrint.objet === 'Autre'" /> Autre (préciser) : {{ visiteToPrint.objetAutre || '...................' }}
+  </p>
+
+  <h4 style="background-color: #f0f0f0; padding: 5px; border-left: 5px solid #000;">III. SUIVI TECHNIQUE</h4>
+  <p><strong>Activités prévues :</strong><br/> {{ visiteToPrint.activitesPrevues || '.................................................................................................' }}</p>
+  <p><strong>Activités réalisées :</strong><br/> {{ visiteToPrint.activitesRealisees || '.................................................................................................' }}</p>
+  <p><strong>Niveau d’avancement estimé :</strong> {{ visiteToPrint.niveauAvancement }} %</p>
+  <p><strong>Constats techniques :</strong><br/> {{ visiteToPrint.constatsTechniques || '.................................................................................................' }}</p>
+
+  <h4 style="background-color: #f0f0f0; padding: 5px; border-left: 5px solid #000;">IV. SUIVI FINANCIER</h4>
+  <p><strong>Montant total du financement (FCFA) :</strong> {{ visiteToPrint.montantTotal | number }}</p>
+  <p><strong>Montant utilisé à ce jour (FCFA) :</strong> {{ visiteToPrint.montantUtilise | number }}</p>
+  <p><strong>Utilisation conforme au budget :</strong> 
+    <input type="checkbox" [checked]="visiteToPrint.utilisationConforme === 'Oui'" /> Oui &nbsp;&nbsp;
+    <input type="checkbox" [checked]="visiteToPrint.utilisationConforme === 'Non'" /> Non
+  </p>
+  <p><strong>Pièces justificatives disponibles :</strong> 
+    <input type="checkbox" [checked]="visiteToPrint.piecesJustificatives === 'Oui'" /> Oui &nbsp;&nbsp;
+    <input type="checkbox" [checked]="visiteToPrint.piecesJustificatives === 'Non'" /> Non
+  </p>
+  <p><strong>Situation de remboursement :</strong><br/> {{ visiteToPrint.situationRemboursement || '.................................................................................................' }}</p>
+
+  <h4 style="background-color: #f0f0f0; padding: 5px; border-left: 5px solid #000;">V. DIFFICULTÉS ET CONTRAINTES</h4>
+  <p>
+    <input type="checkbox" [checked]="visiteToPrint.difficultesTechniques" /> Techniques &nbsp;&nbsp;
+    <input type="checkbox" [checked]="visiteToPrint.difficultesFinancieres" /> Financières &nbsp;&nbsp;
+    <input type="checkbox" [checked]="visiteToPrint.difficultesOrganisationnelles" /> Organisationnelles &nbsp;&nbsp;
+    <input type="checkbox" [checked]="visiteToPrint.difficultesAutres" /> Autres
+  </p>
+  <p><strong>Description :</strong><br/> {{ visiteToPrint.descriptionDifficultes || '.................................................................................................' }}</p>
+
+  <h4 style="background-color: #f0f0f0; padding: 5px; border-left: 5px solid #000;">VI. MESURES CORRECTIVES ET RECOMMANDATIONS</h4>
+  <p>{{ visiteToPrint.mesuresCorrectives || '.................................................................................................' }}</p>
+  <p>{{ visiteToPrint.recommandations || '.................................................................................................' }}</p>
+
+  <h4 style="background-color: #f0f0f0; padding: 5px; border-left: 5px solid #000;">VII. APPRÉCIATION GÉNÉRALE DU PROJET</h4>
+  <p>
+    <input type="checkbox" [checked]="visiteToPrint.appreciationGenerale === 'Très satisfaisant'" /> Très satisfaisant &nbsp;&nbsp;
+    <input type="checkbox" [checked]="visiteToPrint.appreciationGenerale === 'Satisfaisant'" /> Satisfaisant &nbsp;&nbsp;
+    <input type="checkbox" [checked]="visiteToPrint.appreciationGenerale === 'Peu satisfaisant'" /> Peu satisfaisant &nbsp;&nbsp;
+    <input type="checkbox" [checked]="visiteToPrint.appreciationGenerale === 'Insuffisant'" /> Insuffisant
+  </p>
+
+  <h4 style="background-color: #f0f0f0; padding: 5px; border-left: 5px solid #000;">VIII. OBSERVATIONS ET ENGAGEMENTS</h4>
+  <p><strong>Observations de l’agent de suivi :</strong><br/> {{ visiteToPrint.observations || '.................................................................................................' }}</p>
+  <p><strong>Engagement du bénéficiaire :</strong><br/> {{ visiteToPrint.engagementBeneficiaire || '.................................................................................................' }}</p>
+
+  <h4 style="background-color: #f0f0f0; padding: 5px; border-left: 5px solid #000;">IX. SIGNATURES</h4>
+  <table style="width: 100%; margin-top: 20px;">
+    <tr>
+      <td style="width: 50%;"><strong>Nom et signature du bénéficiaire :</strong></td>
+      <td style="width: 50%;"><strong>Nom et signature de l’agent de suivi PIEEJ :</strong></td>
+    </tr>
+    <tr>
+      <td style="padding-top: 50px;">Date : ..................................</td>
+      <td style="padding-top: 50px;">Date : ..................................</td>
+    </tr>
+  </table>
+</div>

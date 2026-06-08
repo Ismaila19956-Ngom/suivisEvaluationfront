@@ -1,0 +1,175 @@
+<p-toast position="top-right"></p-toast>
+<div class="page-header flex justify-between items-center">
+  <div>
+    <h2 class="page-title">{{ isEditMode ? 'Modifier l\'entrepreneur' : 'Nouvel Entrepreneur' }}</h2>
+    <p class="breadcrumb-text">Accueil &rsaquo; Entrepreneurs &rsaquo; {{ isEditMode ? 'Modifier' : 'Nouveau' }}</p>
+  </div>
+  <button pButton icon="pi pi-times" class="p-button-rounded p-button-text" style="color: white; font-size: 1.5rem; width: 3rem; height: 3rem; transition: background-color 0.2s;" onmouseover="this.style.backgroundColor='rgba(255,255,255,0.1)'" onmouseout="this.style.backgroundColor='transparent'" (click)="cancel()" pTooltip="Fermer"></button>
+</div>
+
+<p-card>
+  <ng-template pTemplate="content">
+    <p-steps [model]="items" [readonly]="false" [(activeIndex)]="activeIndex" styleClass="mb-6"></p-steps>
+
+    <form [formGroup]="form" class="form-grid mt-4">
+
+      <!-- ETAPE 1: Identification -->
+      <ng-container *ngIf="activeIndex === 0">
+        <div class="form-section-title col-span-2">Informations personnelles</div>
+
+        <div class="field mb-4">
+          <label for="prenom">Prénom <span class="required">*</span></label>
+          <input id="prenom" pInputText formControlName="prenom" placeholder="Prénom de l'entrepreneur" [class.ng-invalid]="isInvalid('prenom')" />
+          <small class="error" *ngIf="isInvalid('prenom')">Prénom requis</small>
+        </div>
+
+        <div class="field mb-4">
+          <label for="nom">Nom <span class="required">*</span></label>
+          <input id="nom" pInputText formControlName="nom" placeholder="Nom de famille" [class.ng-invalid]="isInvalid('nom')" />
+          <small class="error" *ngIf="isInvalid('nom')">Nom requis</small>
+        </div>
+
+        <div class="field mb-4">
+          <label for="sexe">Sexe <span class="required">*</span></label>
+          <p-dropdown
+            id="sexe"
+            formControlName="sexe"
+            [options]="sexes"
+            optionLabel="label"
+            optionValue="value"
+            placeholder="Sélectionner le sexe"
+            styleClass="w-full"
+            appendTo="body"
+            [class.ng-invalid]="isInvalid('sexe')"
+          ></p-dropdown>
+          <small class="error" *ngIf="isInvalid('sexe')">Sexe requis</small>
+        </div>
+
+        <div class="field mb-4">
+          <label for="dateNaissance">Date de naissance <span class="required">*</span></label>
+          <input id="dateNaissance" type="date" pInputText formControlName="dateNaissance" style="width: 100%" [class.ng-invalid]="isInvalid('dateNaissance')" />
+          <small class="error" *ngIf="isInvalid('dateNaissance')">Date de naissance requise</small>
+        </div>
+
+        <div class="field mb-4">
+          <label for="telephone">Téléphone <span class="required">*</span></label>
+          <input id="telephone" pInputText formControlName="telephone" placeholder="Numéro de téléphone" [class.ng-invalid]="isInvalid('telephone')" />
+          <small class="error" *ngIf="isInvalid('telephone')">Téléphone requis</small>
+        </div>
+
+        <div class="field mb-4">
+          <label for="cniPassport">CNI / Passeport <span class="required">*</span></label>
+          <input id="cniPassport" pInputText formControlName="cniPassport" placeholder="Numéro de pièce" [class.ng-invalid]="isInvalid('cniPassport')" />
+          <small class="error" *ngIf="isInvalid('cniPassport')">Pièce d'identité requise</small>
+        </div>
+
+        <div class="field mb-4">
+          <label for="departement">Département <span class="required">*</span></label>
+          <p-dropdown
+            id="departement"
+            formControlName="departement"
+            [options]="departements"
+            optionLabel="label"
+            optionValue="value"
+            placeholder="Sélectionner un département"
+            styleClass="w-full"
+            appendTo="body"
+            [class.ng-invalid]="isInvalid('departement')"
+          ></p-dropdown>
+          <small class="error" *ngIf="isInvalid('departement')">Département requis</small>
+        </div>
+
+        <div class="field mb-4">
+          <label for="localisation">Localisation <span class="required">*</span></label>
+          <input id="localisation" pInputText formControlName="localisation" placeholder="Ville / quartier" [class.ng-invalid]="isInvalid('localisation')" />
+          <small class="error" *ngIf="isInvalid('localisation')">Localisation requise</small>
+        </div>
+
+        <div class="form-actions col-span-2">
+          <button pButton type="button" label="Annuler" class="p-button-secondary" (click)="cancel()"></button>
+          <button pButton type="button" label="Suivant" class="p-button-primary" icon="pi pi-angle-right" iconPos="right" (click)="nextStep()"></button>
+        </div>
+      </ng-container>
+
+      <!-- ETAPE 2: Projet -->
+      <ng-container *ngIf="activeIndex === 1">
+        <div class="form-section-title col-span-2">Informations du projet</div>
+
+        <div class="field mb-4">
+          <label for="projet">Projet <span class="required">*</span></label>
+          <input id="projet" pInputText formControlName="projet" placeholder="Nom du projet" [class.ng-invalid]="isInvalid('projet')" />
+          <small class="error" *ngIf="isInvalid('projet')">Projet requis</small>
+        </div>
+
+        <div class="field mb-4">
+          <label for="domaine">Domaine d'activité <span class="required">*</span></label>
+          <p-dropdown
+            id="domaine"
+            formControlName="domaineActivite"
+            [options]="domaines"
+            optionLabel="label"
+            optionValue="value"
+            placeholder="Sélectionner un domaine"
+            styleClass="w-full"
+            appendTo="body"
+            [class.ng-invalid]="isInvalid('domaineActivite')"
+          ></p-dropdown>
+          <small class="error" *ngIf="isInvalid('domaineActivite')">Domaine requis</small>
+        </div>
+
+        <div class="field mb-4">
+          <label for="montant">Montant reçu (FCFA)</label>
+          <div class="p-inputgroup">
+            <input id="montant" pInputText formControlName="montantRecu" readonly class="bg-gray-100" />
+            <span class="p-inputgroup-addon font-bold">FCFA</span>
+          </div>
+          <small class="text-gray-500 mt-1 block">Rempli automatiquement selon le domaine</small>
+        </div>
+
+        <div class="form-actions col-span-2">
+          <button pButton type="button" label="Précédent" class="p-button-secondary" icon="pi pi-angle-left" (click)="prevStep()"></button>
+          <button pButton type="button" label="Suivant" class="p-button-primary" icon="pi pi-angle-right" iconPos="right" (click)="nextStep()"></button>
+        </div>
+      </ng-container>
+
+      <!-- ETAPE 3: Contrat -->
+      <ng-container *ngIf="activeIndex === 2">
+        <div class="form-section-title col-span-2">Informations du contrat</div>
+
+        <div class="field mb-4">
+          <label for="periodicite">Périodicité <span class="required">*</span></label>
+          <p-dropdown
+            id="periodicite"
+            formControlName="periodicite"
+            [options]="periodiciteOptions"
+            optionLabel="label"
+            optionValue="value"
+            placeholder="Sélectionner la périodicité"
+            styleClass="w-full"
+            appendTo="body"
+            [class.ng-invalid]="isInvalid('periodicite')"
+          ></p-dropdown>
+          <small class="error" *ngIf="isInvalid('periodicite')">Périodicité requise</small>
+        </div>
+
+        <div class="field mb-4">
+          <label for="dateEffetContrat">Date d'effet <span class="required">*</span></label>
+          <input id="dateEffetContrat" type="date" pInputText formControlName="dateEffetContrat" style="width: 100%" [class.ng-invalid]="isInvalid('dateEffetContrat')" />
+          <small class="error" *ngIf="isInvalid('dateEffetContrat')">Date d'effet requise</small>
+        </div>
+
+        <div class="field mb-4">
+          <label for="dateEcheanceContrat">Date d'échéance <span class="required">*</span></label>
+          <input id="dateEcheanceContrat" type="date" pInputText formControlName="dateEcheanceContrat" style="width: 100%" [class.ng-invalid]="isInvalid('dateEcheanceContrat')" />
+          <small class="error" *ngIf="isInvalid('dateEcheanceContrat')">Date d'échéance requise</small>
+        </div>
+
+        <div class="form-actions col-span-2">
+          <button pButton type="button" label="Précédent" class="p-button-secondary" icon="pi pi-angle-left" (click)="prevStep()"></button>
+          <button pButton type="submit" label="Enregistrer" class="p-button-success" icon="pi pi-check" (click)="save()"></button>
+        </div>
+      </ng-container>
+
+    </form>
+  </ng-template>
+</p-card>

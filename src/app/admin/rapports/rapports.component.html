@@ -1,0 +1,294 @@
+<div class="page-header">
+  <h2 class="page-title">Tableaux de Bord & Rapports</h2>
+  <p class="breadcrumb-text">Vue d'ensemble des performances du programme</p>
+</div>
+
+<p-card class="rapports-card">
+  <p-tabView>
+
+    <!-- ── Onglet 1 : Finances ────────────────────────────────────────────────── -->
+    <p-tabPanel header="💰 Finances & Recouvrement">
+      
+      <!-- KPIs -->
+      <div class="kpi-grid">
+        <div class="kpi-card bg-primary-light">
+          <div class="kpi-icon"><i class="pi pi-credit-card"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-title">Total Prêts</span>
+            <span class="kpi-value">{{ totalPret | number }} F</span>
+          </div>
+        </div>
+        <div class="kpi-card bg-success-light">
+          <div class="kpi-icon"><i class="pi pi-wallet"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-title">Total Remboursé</span>
+            <span class="kpi-value">{{ totalRembourse | number }} F</span>
+          </div>
+        </div>
+        <div class="kpi-card bg-info-light">
+          <div class="kpi-icon"><i class="pi pi-chart-pie"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-title">Taux Global</span>
+            <span class="kpi-value">{{ tauxRecouvrement }}%</span>
+          </div>
+        </div>
+        <div class="kpi-card bg-danger-light">
+          <div class="kpi-icon"><i class="pi pi-exclamation-circle"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-title">En retard</span>
+            <span class="kpi-value">{{ nbEnRetard }} dossiers</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Graphiques -->
+      <div class="chart-row">
+        <div class="chart-container flex-2">
+          <h3>Flux financiers par Département</h3>
+          <p-chart type="bar" [data]="financeChartData" [options]="chartOptions" height="300px"></p-chart>
+        </div>
+        <div class="chart-container flex-1">
+          <h3>Répartition par Secteur</h3>
+          <p-chart type="doughnut" [data]="secteurChartData" [options]="chartOptions" height="300px"></p-chart>
+        </div>
+      </div>
+
+      <!-- Alertes -->
+      <div class="alert-section mt-4">
+        <h3><i class="pi pi-exclamation-triangle text-danger"></i> Dossiers nécessitant une attention (Retards)</h3>
+        <p-table [value]="entrepreneursEnRetard" [rows]="5" [paginator]="true" styleClass="p-datatable-sm p-datatable-striped">
+          <ng-template pTemplate="header">
+            <tr>
+              <th>Nom & Prénom</th>
+              <th>Département</th>
+              <th>Montant Prêt</th>
+              <th>Restant à verser</th>
+              <th>Statut</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-e>
+            <tr>
+              <td><strong>{{ e.prenom }} {{ e.nom }}</strong></td>
+              <td>{{ e.departement }}</td>
+              <td>{{ e.montantPret | number }} F</td>
+              <td class="text-danger font-bold">{{ getRetardGlobal(e) | number }} F</td>
+              <td><p-tag value="En retard" severity="danger"></p-tag></td>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="emptymessage">
+            <tr><td colspan="5" class="text-center p-3 text-success">Aucun retard détecté !</td></tr>
+          </ng-template>
+        </p-table>
+      </div>
+    </p-tabPanel>
+
+    <!-- ── Onglet 2 : Incubation & Terrain ────────────────────────────────────── -->
+    <p-tabPanel header="🎓 Incubation & Terrain">
+      
+      <!-- KPIs -->
+      <div class="kpi-grid">
+        <div class="kpi-card bg-purple-light">
+          <div class="kpi-icon"><i class="pi pi-map-marker"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-title">Visites ce mois</span>
+            <span class="kpi-value">{{ visitesMois }}</span>
+          </div>
+        </div>
+        <div class="kpi-card bg-teal-light">
+          <div class="kpi-icon"><i class="pi pi-users"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-title">Mentorat complété</span>
+            <span class="kpi-value">{{ mentoratComplets }} / {{ entrepreneurs.length }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Graphiques -->
+      <div class="chart-row">
+        <div class="chart-container flex-1">
+          <h3>Statut des Séances de Mentorat</h3>
+          <p-chart type="pie" [data]="incubationChartData" [options]="chartOptions" height="250px"></p-chart>
+        </div>
+        <div class="chart-container flex-1">
+          <h3>Statut des Visites d'Entreprises</h3>
+          <p-chart type="pie" [data]="visiteChartData" [options]="chartOptions" height="250px"></p-chart>
+        </div>
+      </div>
+
+      <!-- Top Visites -->
+      <div class="alert-section mt-4">
+        <h3>🏆 Top 5 - Entrepreneurs les plus suivis (Terrain)</h3>
+        <ul class="top-list">
+          <li *ngFor="let tv of topVisites; let i = index">
+            <div class="rank">{{ i + 1 }}</div>
+            <div class="name">{{ tv.nom }}</div>
+            <div class="count"><p-tag [value]="tv.nb + ' visites'"></p-tag></div>
+          </li>
+        </ul>
+      </div>
+
+    </p-tabPanel>
+
+    <!-- ── Onglet 3 : Exports ────────────────────────────────────────────────── -->
+    <p-tabPanel header="📥 Exports & Génération">
+      
+      <div class="export-grid">
+        
+        <div class="export-card">
+          <div class="export-icon text-success"><i class="pi pi-file-excel"></i></div>
+          <div class="export-info">
+            <h3>Grand Livre Financier (Excel)</h3>
+            <p>Export complet des données financières (prêts, remboursements, restes à recouvrer) pour retraitement sur Excel.</p>
+          </div>
+          <button pButton label="Télécharger XLSX" icon="pi pi-download" class="p-button-success p-button-outlined w-full" (click)="printReport('Excel')"></button>
+        </div>
+
+        <div class="export-card">
+          <div class="export-icon text-danger"><i class="pi pi-file-pdf"></i></div>
+          <div class="export-info">
+            <h3>Rapport d'Activité Mensuel (PDF)</h3>
+            <p>Génère un rapport stylisé et prêt à imprimer contenant les KPIs et graphiques du mois en cours.</p>
+          </div>
+          <button pButton label="Télécharger PDF" icon="pi pi-download" class="p-button-danger p-button-outlined w-full" (click)="printReport('PDF')"></button>
+        </div>
+
+        <div class="export-card">
+          <div class="export-icon text-primary"><i class="pi pi-users"></i></div>
+          <div class="export-info">
+            <h3>Liste des Entrepreneurs (CSV)</h3>
+            <p>Export de la liste brute des bénéficiaires avec leurs informations de contact et d'incubation.</p>
+          </div>
+          <button pButton label="Télécharger CSV" icon="pi pi-download" class="p-button-outlined w-full" (click)="printReport('CSV')"></button>
+        </div>
+
+      </div>
+
+    </p-tabPanel>
+
+    <!-- ── Onglet 4 : Récap État de Paiement par Région & Trimestre ──────── -->
+    <p-tabPanel header="📊 Récap Paiements">
+
+      <!-- Filtres -->
+      <div class="recap-filters">
+        <div class="recap-filter-item">
+          <label><i class="pi pi-map-marker"></i> Région / Département</label>
+          <p-dropdown [options]="regionOptions" [(ngModel)]="recapRegion"
+            optionLabel="label" optionValue="value"
+            placeholder="Sélectionner une région" appendTo="body"
+            styleClass="w-full recap-dropdown"></p-dropdown>
+        </div>
+        <div class="recap-filter-item">
+          <label><i class="pi pi-calendar"></i> Trimestre</label>
+          <p-dropdown [options]="trimestreOptions" [(ngModel)]="recapTrimestre"
+            optionLabel="label" optionValue="value"
+            placeholder="Tous les trimestres" appendTo="body"
+            styleClass="w-full recap-dropdown"></p-dropdown>
+        </div>
+        <div class="recap-filter-summary">
+          <div class="filter-badge">
+            <i class="pi pi-users"></i>
+            <strong>{{ entrepreneursRecap.length }}</strong> entrepreneur(s) à <strong>{{ recapRegion }}</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mini KPIs -->
+      <div class="recap-kpis">
+        <div class="recap-kpi-card kpi-pret">
+          <div class="recap-kpi-icon"><i class="pi pi-credit-card"></i></div>
+          <div class="recap-kpi-body">
+            <span class="recap-kpi-label">Total Prêts</span>
+            <span class="recap-kpi-value">{{ recapTotalPret | number }} F</span>
+          </div>
+        </div>
+        <div class="recap-kpi-card kpi-verse">
+          <div class="recap-kpi-icon"><i class="pi pi-check-circle"></i></div>
+          <div class="recap-kpi-body">
+            <span class="recap-kpi-label">Versé {{ recapTrimestre ? '(trimestre)' : '(global)' }}</span>
+            <span class="recap-kpi-value">{{ recapTrimestre ? (recapTotalVerseTrimestre | number) : (recapTotalVerseGlobal | number) }} F</span>
+          </div>
+        </div>
+        <div class="recap-kpi-card kpi-restant">
+          <div class="recap-kpi-icon"><i class="pi pi-clock"></i></div>
+          <div class="recap-kpi-body">
+            <span class="recap-kpi-label">Restant</span>
+            <span class="recap-kpi-value">{{ recapTotalRestant | number }} F</span>
+          </div>
+        </div>
+        <div class="recap-kpi-card kpi-solde">
+          <div class="recap-kpi-icon"><i class="pi pi-check-square"></i></div>
+          <div class="recap-kpi-body">
+            <span class="recap-kpi-label">Soldés / Retard / À jour</span>
+            <span class="recap-kpi-value">
+              <span class="text-green">{{ recapNbSoldes }}</span> /
+              <span class="text-danger">{{ recapNbRetard }}</span> /
+              <span class="text-blue">{{ recapNbAJour }}</span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tableau récap -->
+      <div class="recap-table-wrapper">
+        <p-table [value]="entrepreneursRecap" [rowHover]="true" [rows]="10" [paginator]="true"
+          responsiveLayout="scroll" styleClass="p-datatable-sm p-datatable-striped recap-table"
+          [globalFilterFields]="['nom','prenom','projet']">
+          <ng-template pTemplate="header">
+            <tr>
+              <th style="width:50px">#</th>
+              <th>NOM & PRÉNOM</th>
+              <th>PROJET</th>
+              <th class="text-right">PRÊT (FCFA)</th>
+              <th class="text-right" *ngIf="recapTrimestre">VERSÉ TRIM. (FCFA)</th>
+              <th class="text-right">TOTAL VERSÉ (FCFA)</th>
+              <th class="text-right">RESTANT (FCFA)</th>
+              <th class="text-center">TAUX</th>
+              <th class="text-center">STATUT</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-e let-i="rowIndex">
+            <tr>
+              <td>{{ i + 1 }}</td>
+              <td><strong>{{ e.prenom }} {{ e.nom }}</strong></td>
+              <td>{{ e.projet }}</td>
+              <td class="text-right">{{ e.montantPret | number }}</td>
+              <td class="text-right" *ngIf="recapTrimestre">
+                <span [class]="e.verseTrimestre > 0 ? 'text-green font-bold' : 'text-muted'">
+                  {{ e.verseTrimestre | number }}
+                </span>
+              </td>
+              <td class="text-right text-green font-bold">{{ e.totalVerseGlobal | number }}</td>
+              <td class="text-right text-orange font-bold">{{ e.restant | number }}</td>
+              <td class="text-center">
+                <span [class]="e.taux >= 100 ? 'pct-done' : e.taux >= 50 ? 'pct-mid' : 'pct-low'">
+                  {{ e.taux }}%
+                </span>
+              </td>
+              <td class="text-center">
+                <p-tag [value]="e.statut" [severity]="e.statutSeverity"></p-tag>
+              </td>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="footer">
+            <tr class="recap-footer-row">
+              <td [attr.colspan]="recapTrimestre ? 3 : 3"><strong>TOTAUX ({{ entrepreneursRecap.length }})</strong></td>
+              <td class="text-right"><strong>{{ recapTotalPret | number }}</strong></td>
+              <td class="text-right" *ngIf="recapTrimestre"><strong class="text-green">{{ recapTotalVerseTrimestre | number }}</strong></td>
+              <td class="text-right"><strong class="text-green">{{ recapTotalVerseGlobal | number }}</strong></td>
+              <td class="text-right"><strong class="text-orange">{{ recapTotalRestant | number }}</strong></td>
+              <td colspan="2"></td>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="emptymessage">
+            <tr><td [attr.colspan]="recapTrimestre ? 9 : 8" class="text-center p-4">
+              <i class="pi pi-info-circle" style="font-size: 1.5rem; color: var(--text-secondary);"></i>
+              <p style="margin-top: 0.5rem; color: var(--text-secondary);">Aucun entrepreneur trouvé pour <strong>{{ recapRegion }}</strong></p>
+            </td></tr>
+          </ng-template>
+        </p-table>
+      </div>
+
+    </p-tabPanel>
+
+  </p-tabView>
+</p-card>

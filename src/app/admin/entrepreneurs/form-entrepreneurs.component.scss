@@ -1,0 +1,170 @@
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+  background-color: #1b1b28;
+  color: white;
+  padding: 1.25rem 1.5rem;
+  border-radius: 8px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+.page-title { margin: 0; font-size: 1.4rem; font-weight: 700; }
+.breadcrumb-text { margin: 2px 0 0; font-size: 0.85rem; color: #cbd5e1; }
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.25rem 2rem;
+}
+
+.col-span-2 { grid-column: 1 / -1; }
+
+.form-section-title {
+  grid-column: 1 / -1;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  background-color: var(--primary-color);
+  color: white;
+  padding: 0.75rem 1rem;
+  border-radius: 4px;
+  margin-top: 0.5rem;
+  margin-bottom: -0.5rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  input, p-dropdown {
+    width: 100%;
+  }
+
+  .required { color: #e53935; }
+
+  .error {
+    color: #e53935;
+    font-size: 0.75rem;
+  }
+
+  .hint {
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+  }
+
+  .field-disabled {
+    background: var(--secondary-color) !important;
+    color: var(--text-secondary) !important;
+    cursor: not-allowed;
+  }
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding-top: 0.5rem;
+}
+
+@media (max-width: 768px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+  .col-span-2 { grid-column: 1; }
+}
+
+/* ── Wizard Stepper (progress-steps) ──────────────────── */
+.progress-steps {
+  position: relative;
+  margin-bottom: 2rem;
+  padding: 1.25rem 1rem;
+  background: #f8fafc;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+}
+.progress-steps::before {
+  content: '';
+  position: absolute;
+  top: 38px;
+  left: 25%; // Centered connector line for exactly 2 steps!
+  right: 25%;
+  height: 2px;
+  background: #e2e8f0;
+  z-index: 1;
+}
+.progress-steps .flex {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: space-around; // Evenly distribute the 2 steps
+  width: 100%;
+}
+.step {
+  text-align: center;
+  flex: 1;
+  cursor: pointer;
+  position: relative;
+  transition: all 0.3s ease;
+  max-width: 220px;
+}
+.step-circle {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid #cbd5e1;
+  color: #64748b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 8px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  transition: all 0.3s ease;
+  z-index: 2;
+  position: relative;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+}
+.step-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  transition: all 0.3s ease;
+}
+.step:hover .step-circle {
+  border-color: var(--primary-color);
+  background: #f1f5f9;
+}
+.step.active .step-circle {
+  border-color: var(--primary-color);
+  background: var(--primary-color);
+  color: #fff;
+  box-shadow: 0 0 0 4px rgba(7, 90, 38, 0.15);
+}
+.step.active .step-label {
+  color: var(--primary-color);
+  font-weight: 700;
+}
+.step.completed .step-circle {
+  border-color: var(--primary-color);
+  background: #fff;
+  color: var(--primary-color);
+}
+.step.completed .step-label {
+  color: var(--primary-color);
+}
+
+.me-auto {
+  margin-right: auto !important;
+}

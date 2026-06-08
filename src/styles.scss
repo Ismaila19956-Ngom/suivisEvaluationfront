@@ -1,1 +1,289 @@
-/* You can add global styles to this file, and also import other style files */
+/* PrimeNG theme */
+@import "primeicons/primeicons.css";
+
+/* ── PIEEJ Design Variables ────────────────────────────── */
+:root {
+  --primary-color: #216d30;       /* Vert INITIATIVE */
+  --primary-dark: #164f21;
+  --primary-light: #eef7f0;
+  --accent-yellow: #ebd220;       /* Jaune FATICK */
+  --accent-yellow-dark: #c9a800;
+  --accent-pink: #e91e8c;         /* Rose DIOURBEL */
+  --accent-pink-dark: #b5146e;
+  --sidebar-bg: #1a1a2e;
+  --secondary-color: #f8f9fa;
+  --text-primary: #212529;
+  --text-secondary: #6c757d;
+  --border-color: #dee2e6;
+  --sidebar-width: 260px;
+}
+
+/* ── Reset & Base ──────────────────────────────────────── */
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: 'Inter', 'Roboto', system-ui, sans-serif;
+  background: #f4f6f8;
+  color: var(--text-primary);
+}
+
+/* ── PrimeNG Buttons ───────────────────────────────────── */
+/* Bouton principal = Vert PIEEJ */
+.p-button.p-button-primary,
+.p-button:not(.p-button-secondary):not(.p-button-outlined):not(.p-button-text):not(.p-button-danger):not(.p-button-warning):not(.p-button-rounded) {
+  background: var(--primary-color) !important;
+  border-color: var(--primary-color) !important;
+  &:hover { background: var(--primary-dark) !important; border-color: var(--primary-dark) !important; }
+}
+
+.p-button.p-button-success {
+  background: var(--primary-color) !important;
+  border-color: var(--primary-color) !important;
+  color: #fff !important;
+  &:hover { background: var(--primary-dark) !important; }
+}
+
+/* Boutons texte (icônes) en vert */
+.p-button.p-button-text {
+  color: var(--primary-color) !important;
+  &:hover { background: var(--primary-light) !important; }
+}
+
+/* Progress bar */
+.p-progressbar .p-progressbar-value {
+  background: linear-gradient(90deg, var(--primary-color), #4caf50) !important;
+}
+
+/* Tab active */
+.p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link {
+  color: var(--primary-color) !important;
+  border-color: var(--primary-color) !important;
+}
+
+/* ── Badges Département ────────────────────────────────── */
+.badge-fatick {
+  background: var(--accent-yellow);
+  color: #1a1a2e;
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.badge-diourbel {
+  background: var(--accent-pink);
+  color: #fff;
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+/* Stat card value */
+.stat-value {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--primary-color);
+}
+
+/* ── Table DataTable ───────────────────────────────────── */
+/* En-tête : fond sombre comme la sidebar, avec ligne tricolore en bas */
+.p-datatable .p-datatable-thead > tr > th {
+  background: var(--sidebar-bg) !important;
+  color: #ffffff !important;
+  font-weight: 700;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border-bottom: 3px solid var(--accent-yellow) !important;
+  border-top: none !important;
+  border-right: 1px solid rgba(255,255,255,0.08) !important;
+}
+
+/* Première colonne du header → bordure gauche verte */
+.p-datatable .p-datatable-thead > tr > th:first-child {
+  border-left: 4px solid #4caf50 !important;
+}
+
+/* Dernière colonne → bordure droite rose */
+.p-datatable .p-datatable-thead > tr > th:last-child {
+  border-right: 4px solid var(--accent-pink) !important;
+}
+
+.p-datatable .p-datatable-thead > tr > th .p-sortable-column-icon {
+  color: var(--accent-yellow) !important;
+}
+
+/* Lignes alternées */
+.p-datatable .p-datatable-tbody > tr:nth-child(even) {
+  background: #fafbff !important;
+}
+.p-datatable .p-datatable-tbody > tr:hover {
+  background: #eef7f0 !important;
+}
+
+/* ── Card ──────────────────────────────────────────────── */
+.p-card {
+  border-radius: 12px !important;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06) !important;
+  border-top: 3px solid var(--primary-color) !important;
+}
+
+/* ── Dialog ────────────────────────────────────────────── */
+.p-dialog {
+  .p-dialog-header {
+    background: var(--sidebar-bg) !important;
+    color: #ffffff !important;
+    border-bottom: 3px solid var(--accent-yellow) !important;
+    padding: 1.25rem 1.5rem !important;
+    border-top-left-radius: 12px !important;
+    border-top-right-radius: 12px !important;
+
+    .p-dialog-title {
+      color: #ffffff !important;
+      font-size: 1.1rem !important;
+      font-weight: 700 !important;
+    }
+
+    .p-dialog-header-icons {
+      .p-dialog-header-close {
+        color: #ffffff !important;
+        background: rgba(255, 255, 255, 0.1) !important;
+        border-radius: 50% !important;
+        width: 32px !important;
+        height: 32px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        transition: all 0.2s ease-in-out !important;
+        border: none !important;
+
+        &:hover {
+          background: var(--accent-pink) !important;
+          transform: scale(1.05);
+        }
+
+        .p-dialog-header-close-icon {
+          color: #ffffff !important;
+        }
+      }
+    }
+  }
+
+  .p-dialog-content {
+    border-bottom-left-radius: 12px !important;
+    border-bottom-right-radius: 12px !important;
+  }
+}
+
+/* ── Inputs ────────────────────────────────────────────── */
+.p-inputtext:focus,
+.p-dropdown:not(.p-disabled).p-focus,
+.p-multiselect:not(.p-disabled).p-focus {
+  box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.2) !important;
+  border-color: var(--primary-color) !important;
+}
+
+/* ── Responsive ─────────────────────────────────────────── */
+@media (max-width: 768px) {
+  :root { --sidebar-width: 0px; }
+}
+
+/* ── ConfirmDialog : Style CNAAS ────────────────────────── */
+/* Réinitialiser le header pour qu'il soit blanc comme le contenu */
+.p-confirm-dialog.p-dialog .p-dialog-header {
+  background: #ffffff !important;
+  color: var(--text-primary) !important;
+  border-bottom: none !important;
+  padding: 1.5rem 1.5rem 0 1.5rem !important;
+  justify-content: flex-end !important;
+
+  .p-dialog-title {
+    display: none !important; /* Le titre est dans le contenu */
+  }
+
+  .p-dialog-header-close {
+    background: transparent !important;
+    color: #9ca3af !important;
+    border: none !important;
+    box-shadow: none !important;
+    &:hover {
+      background: #f3f4f6 !important;
+      color: var(--text-primary) !important;
+    }
+    .p-dialog-header-close-icon { color: #9ca3af !important; }
+  }
+}
+
+/* Contenu centré */
+.p-confirm-dialog.p-dialog .p-dialog-content {
+  background: #ffffff !important;
+  padding: 0.5rem 2rem 1.5rem 2rem !important;
+  text-align: center !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 0.75rem;
+
+  /* Icône grande et orange */
+  .p-confirm-dialog-icon {
+    font-size: 3.5rem !important;
+    color: #f97316 !important;
+    background: #fff7ed !important;
+    border: 3px solid #fed7aa !important;
+    border-radius: 50% !important;
+    width: 80px !important;
+    height: 80px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    margin-bottom: 0.5rem;
+  }
+
+  /* Message : titre en gras + sous-titre */
+  .p-confirm-dialog-message {
+    font-size: 1rem !important;
+    color: #6b7280 !important;
+    line-height: 1.6 !important;
+    margin: 0 !important;
+  }
+}
+
+/* Footer avec boutons centrés */
+.p-confirm-dialog.p-dialog .p-dialog-footer {
+  background: #ffffff !important;
+  border-top: none !important;
+  padding: 0.5rem 2rem 2rem 2rem !important;
+  display: flex !important;
+  justify-content: center !important;
+  gap: 1rem !important;
+
+  /* Bouton Confirmer (Accept) = vert/teal */
+  .p-confirm-dialog-accept {
+    background: #059669 !important;
+    border-color: #059669 !important;
+    color: #fff !important;
+    padding: 0.6rem 1.5rem !important;
+    font-weight: 600 !important;
+    border-radius: 8px !important;
+    &:hover { background: #047857 !important; }
+  }
+
+  /* Bouton Annuler (Reject) = rouge */
+  .p-confirm-dialog-reject {
+    background: #ef4444 !important;
+    border-color: #ef4444 !important;
+    color: #fff !important;
+    padding: 0.6rem 1.5rem !important;
+    font-weight: 600 !important;
+    border-radius: 8px !important;
+    &:hover { background: #dc2626 !important; }
+  }
+}
+
+/* Menu popup (3 points) */
+.p-menu .p-menuitem-link {
+  &:hover { background: var(--primary-light) !important; }
+}
+.p-menu .p-menuitem-link .p-menuitem-icon {
+  color: var(--primary-color) !important;
+}
